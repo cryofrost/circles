@@ -14,6 +14,15 @@ export function renderCircles(ctx, bgCtx, layer, time, animation = layer) {
   const centerY = canvas.height / 2;
   const radius = Math.min(canvas.width, canvas.height) * 0.4;
   const bgRadius = Math.max(canvas.width, canvas.height);
+  const frequency = Math.max(0, animation.speed ?? layer.speed ?? 1);
+  const pulse = layer.pulse === false
+    ? 0
+    : (Math.sin(time * 0.001 * 2 * Math.PI * frequency) + 1) / 2;
+  const blue = [0, 0, 139];
+  const green = [0, 0, 0];
+  const backgroundColor = `rgb(${blue.map((channel, i) =>
+    Math.round(channel + (green[i] - channel) * pulse)
+  ).join(', ')})`;
 
   for (let i = 0; i < 20; i++) {
     const angle = i * Math.PI / 10 + animation.phase;
@@ -22,7 +31,7 @@ export function renderCircles(ctx, bgCtx, layer, time, animation = layer) {
     const size = 10 + i * 5;
 
     const bgGradient = bgCtx.createRadialGradient(centerX, centerY, 0, x, y, bgRadius);
-    bgGradient.addColorStop(0, 'darkblue');
+    bgGradient.addColorStop(0, backgroundColor);
     bgGradient.addColorStop(1, 'black');
     bgCtx.fillStyle = bgGradient;
     bgCtx.fillRect(0, 0, bgCtx.canvas.width, bgCtx.canvas.height);

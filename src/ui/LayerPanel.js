@@ -102,6 +102,19 @@ export class LayerPanel {
       onChange: v => store.updateLayer(index, { opacity: parseFloat(v) }),
     })));
 
+    // ── circles background pulse ───────────────────────────────────────
+    if (layer.type === 'circles') {
+      const pulse = document.createElement('input');
+      pulse.type = 'checkbox';
+      pulse.checked = layer.pulse !== false;
+      pulse.addEventListener('change', e =>
+        store.updateLayer(index, { pulse: e.target.checked })
+      );
+      const pulseLabel = this.#label('Pulse background: ', pulse);
+      pulseLabel.addEventListener('click', e => e.stopPropagation());
+      div.appendChild(pulseLabel);
+    }
+
     // ── drag-and-drop ──────────────────────────────────────────────────
     div.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', index));
     div.addEventListener('dragover', e => e.preventDefault());
