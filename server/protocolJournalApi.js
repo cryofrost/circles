@@ -43,6 +43,16 @@ export function protocolJournalApi(directory) {
           return;
         }
 
+        if (request.method === 'DELETE' && JOURNAL_FILES[kind]) {
+          try {
+            fs.rmSync(filePath(kind), { force: true });
+            sendJson(response, 200, { ok: true });
+          } catch (error) {
+            sendJson(response, 500, { error: error.message });
+          }
+          return;
+        }
+
         if (request.method !== 'POST' || !JOURNAL_FILES[kind]) {
           next();
           return;

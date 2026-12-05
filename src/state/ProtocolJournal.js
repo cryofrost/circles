@@ -25,6 +25,21 @@ export class ProtocolJournal {
 
   recordSuccess(entry) { this.#record('success', entry); }
 
+  async clearFailures() {
+    await this.ready;
+    if (this.#native) {
+      try {
+        await Filesystem.deleteFile({ path: FILES.failure, directory: Directory.Data });
+      } catch {
+        // The file may not exist yet.
+      }
+    } else if (this.#storageAvailable) {
+      const response = await fetch('/api/protocol-journal/failure', { method: 'DELETE' });
+      if (!response.ok) throw new Error(`Journal server returned ${response.status}`);
+    }
+    this.#failures = [];
+  }
+
   recordFailure(entry) {
     if (entry.result === 'phase-exhausted' && this.hasFailed(entry.sequenceKey)) return;
     this.#record('failure', entry);

@@ -89,6 +89,16 @@ export class GlobalControls {
     document.getElementById('downloadFailureJournal').addEventListener('click', () =>
       this.#journal.download('failure')
     );
+    document.getElementById('clearFailureJournal').addEventListener('click', async () => {
+      if (!window.confirm('Clear all unsuccessful protocol results?')) return;
+      try {
+        await this.#journal.clearFailures();
+        this.#protocol.reset();
+        updateProtocolUI();
+      } catch (error) {
+        console.error('Failed to clear unsuccessful protocol journal:', error);
+      }
+    });
 
     // ── breathe ────────────────────────────────────────────────────────
     document.getElementById('breatheCheckbox').addEventListener('change', e =>
