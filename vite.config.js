@@ -21,6 +21,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    rollupOptions: {
+      external: ['@mediapipe/tasks-vision'],
+    },
   },
   // Vite handles ?raw imports for GLSL files out of the box.
   // No plugins needed for .vert / .frag as long as we use ?raw.
