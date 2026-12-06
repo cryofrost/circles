@@ -6,10 +6,26 @@ import { protocolJournalApi } from './server/protocolJournalApi.js';
 
 const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
 
+// Vite plugin to force resolve @mediapipe/tasks-vision to its ESM bundle
+// This bypasses the problematic exports field on Windows case-insensitive FS
+function mediapipeResolvePlugin() {
+  return {
+    name: 'mediapipe-resolve',
+    enforce: 'pre',
+    resolveId(source, importer, options) {
+      if (source === '@mediapipe/tasks-vision') {
+        return path.join(projectDirectory, 'node_modules/@mediapipe/tasks-vision/vision_bundle.mjs');
+      }
+      return null;
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     basicSsl(),
     protocolJournalApi(path.join(projectDirectory, 'journals')),
+    mediapipeResolvePlugin(),
   ],
   // Serve from the project root so index.html, style.css,
   // default_layout.json, and node_modules are all reachable.
@@ -21,11 +37,6 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-  },
-  // Fix Windows build: prioritize 'browser' field to use vision_bundle.mjs (ESM).
-  // This avoids Rollup resolution issues with the package's exports field on case-insensitive FS.
-  resolve: {
-    mainFields: ['browser', 'module', 'main'],
   },
   // Vite handles ?raw imports for GLSL files out of the box.
   // No plugins needed for .vert / .frag as long as we use ?raw.
