@@ -85,12 +85,13 @@ class App {
     this.#feedbackCanvas.hidden = true;
     animationCanvases.forEach(canvas => { canvas.hidden = true; });
     try {
-      await this.#biofeedback.captureFeedback(this.#feedbackCanvas);
+      const detected = await this.#biofeedback.captureFeedback(this.#feedbackCanvas);
       if (!this.#feedbackActive) return;
       this.#feedbackCanvas.hidden = false;
       button.textContent = 'Stop feedback';
       document.getElementById('controllerStatus').textContent =
         'Live feedback. Cyan: eye region; red: detected pupil.';
+      this.#updatePupilStatus(detected);
       this.#feedbackFrameId = requestAnimationFrame(this.#feedbackLoop);
     } catch (error) {
       this.#stopFeedback();
@@ -102,7 +103,8 @@ class App {
   #feedbackLoop = async () => {
     if (!this.#feedbackActive) return;
     try {
-      await this.#biofeedback.captureFeedback(this.#feedbackCanvas);
+      const detected = await this.#biofeedback.captureFeedback(this.#feedbackCanvas);
+      this.#updatePupilStatus(detected);
       this.#feedbackFrameId = requestAnimationFrame(this.#feedbackLoop);
     } catch (error) {
       this.#stopFeedback();
@@ -110,6 +112,18 @@ class App {
       console.error('Failed to update pupil feedback:', error);
     }
   };
+
+  #updatePupilStatus(detected) {
+    if (!detected) {
+      document.getElementById('stageOverlay').dataset.pupilStatus = 'Pupils: waiting for face';
+      return;
+    }
+    const sizes = detected.map(({ side, size }) =>
+      `${side}: ${size ? `${size.width} × ${size.height} px` : 'not detected'}`
+    );
+    document.getElementById('stageOverlay').dataset.pupilStatus =
+      `Pupils: ${sizes.join(' · ')}`;
+  }
 
   #stopFeedback() {
     this.#feedbackActive = false;
@@ -120,6 +134,7 @@ class App {
     this.#feedbackAnimationCanvases?.forEach(canvas => { canvas.hidden = false; });
     document.getElementById('feedbackButton').textContent = 'Feedback';
     document.getElementById('controllerStatus').textContent = 'Live feedback stopped.';
+    delete document.getElementById('stageOverlay').dataset.pupilStatus;
   }
 
   #loop = () => {
@@ -127,6 +142,11 @@ class App {
     const ctx = this.#ctx;
     const bgCtx = this.#bgCtx;
     this.#protocol.tick(time);
+    if (this.#protocol.running && !this.#feedbackActive) {
+      this.#updatePupilStatus(this.#biofeedback.pupilSizes);
+    } else if (!this.#feedbackActive) {
+      delete document.getElementById('stageOverlay').dataset.pupilStatus;
+    }
     const modulation = this.#protocol.running ? this.#protocol.modulation(time) : 1;
 
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);

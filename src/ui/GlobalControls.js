@@ -47,7 +47,10 @@ export class GlobalControls {
       return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
     };
     const updateStageOverlay = () => {
-      stageOverlay.textContent = `${this.#protocol.stage.name}\n${this.#protocol.currentFrequency.toFixed(1)} Hz · ${formatCountdown(this.#protocol.remainingSeconds)}`;
+      const protocolText = `${this.#protocol.stage.name}\n${this.#protocol.currentFrequency.toFixed(1)} Hz · ${formatCountdown(this.#protocol.remainingSeconds)}`;
+      stageOverlay.textContent = stageOverlay.dataset.pupilStatus
+        ? `${protocolText}\n${stageOverlay.dataset.pupilStatus}`
+        : protocolText;
       requestAnimationFrame(updateStageOverlay);
     };
     const updateProtocolUI = () => {
