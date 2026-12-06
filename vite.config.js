@@ -21,8 +21,12 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    rollupOptions: {
-      external: ['@mediapipe/tasks-vision'],
+  },
+  // Fix Windows build: explicitly resolve @mediapipe/tasks-vision to its ESM entry point.
+  // This avoids Rollup resolution issues with the package's exports field on case-insensitive FS.
+  resolve: {
+    alias: {
+      '@mediapipe/tasks-vision': path.join(projectDirectory, 'node_modules/@mediapipe/tasks-vision/vision_bundle.mjs'),
     },
   },
   // Vite handles ?raw imports for GLSL files out of the box.
