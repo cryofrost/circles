@@ -1,4 +1,4 @@
-import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+import { FaceLandmarker, FilesetResolver } from './mediapipe-shim.js';
 
 /**
  * Camera signal based on MediaPipe facial landmarks. It estimates relative
