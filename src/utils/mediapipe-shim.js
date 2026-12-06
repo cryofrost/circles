@@ -1,3 +1,3 @@
 // Shim to avoid Windows build issues with @mediapipe/tasks-vision exports resolution.
-// Imports from package root - resolve.mainFields prioritizes 'browser' field (vision_bundle.mjs).
-export { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+// Imports from local copy of the ESM bundle to bypass case-sensitivity issues.
+export { FaceLandmarker, FilesetResolver } from './vision_bundle.mjs';
