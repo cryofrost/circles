@@ -22,6 +22,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
   },
+  // Fix Windows build: prioritize 'browser' field to use vision_bundle.mjs (ESM).
+  // This avoids Rollup resolution issues with the package's exports field on case-insensitive FS.
+  resolve: {
+    mainFields: ['browser', 'module', 'main'],
+  },
   // Vite handles ?raw imports for GLSL files out of the box.
   // No plugins needed for .vert / .frag as long as we use ?raw.
   assetsInclude: ['**/*.vert', '**/*.frag'],
