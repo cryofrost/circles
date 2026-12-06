@@ -19,12 +19,17 @@ class App {
   #journal = new ProtocolJournal();
   #biofeedback = new PupilBiofeedback();
   #breatheStates = new Map();
+  #feedbackCanvas;
+  #feedbackActive = false;
+  #feedbackFrameId = null;
+  #feedbackAnimationCanvases;
 
   init() {
     // ── canvases ───────────────────────────────────────────────────────
     const bgCanvas = document.getElementById('backgroundCanvas');
     const fgCanvas = document.getElementById('foregroundCanvas');
     const glCanvas = document.getElementById('webglCanvas');
+    this.#feedbackCanvas = document.getElementById('feedbackCanvas');
 
     bgCanvas.width = window.innerWidth;
     bgCanvas.height = window.innerHeight;
@@ -50,6 +55,11 @@ class App {
       document.getElementById('controllerStatus')
     ).start();
 
+    document.getElementById('feedbackButton').addEventListener('click', () => {
+      if (this.#feedbackActive) this.#stopFeedback();
+      else this.#showFeedback([bgCanvas, fgCanvas, glCanvas]);
+    });
+
     // ── load default layout ────────────────────────────────────────────
     fetch('/default_layout.json')
       .then(r => {
@@ -65,6 +75,51 @@ class App {
 
     // ── animation loop ─────────────────────────────────────────────────
     requestAnimationFrame(this.#loop);
+  }
+
+  async #showFeedback(animationCanvases) {
+    const button = document.getElementById('feedbackButton');
+    this.#feedbackAnimationCanvases = animationCanvases;
+    this.#feedbackActive = true;
+    this.#protocol.pause();
+    this.#feedbackCanvas.hidden = true;
+    animationCanvases.forEach(canvas => { canvas.hidden = true; });
+    try {
+      await this.#biofeedback.captureFeedback(this.#feedbackCanvas);
+      if (!this.#feedbackActive) return;
+      this.#feedbackCanvas.hidden = false;
+      button.textContent = 'Stop feedback';
+      document.getElementById('controllerStatus').textContent =
+        'Live feedback. Cyan: eye region; red: detected pupil.';
+      this.#feedbackFrameId = requestAnimationFrame(this.#feedbackLoop);
+    } catch (error) {
+      this.#stopFeedback();
+      document.getElementById('controllerStatus').textContent = error.message;
+      console.error('Failed to capture pupil feedback:', error);
+    }
+  }
+
+  #feedbackLoop = async () => {
+    if (!this.#feedbackActive) return;
+    try {
+      await this.#biofeedback.captureFeedback(this.#feedbackCanvas);
+      this.#feedbackFrameId = requestAnimationFrame(this.#feedbackLoop);
+    } catch (error) {
+      this.#stopFeedback();
+      document.getElementById('controllerStatus').textContent = error.message;
+      console.error('Failed to update pupil feedback:', error);
+    }
+  };
+
+  #stopFeedback() {
+    this.#feedbackActive = false;
+    if (this.#feedbackFrameId !== null) cancelAnimationFrame(this.#feedbackFrameId);
+    this.#feedbackFrameId = null;
+    this.#biofeedback.stop();
+    this.#feedbackCanvas.hidden = true;
+    this.#feedbackAnimationCanvases?.forEach(canvas => { canvas.hidden = false; });
+    document.getElementById('feedbackButton').textContent = 'Feedback';
+    document.getElementById('controllerStatus').textContent = 'Live feedback stopped.';
   }
 
   #loop = () => {

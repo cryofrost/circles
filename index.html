@@ -11,45 +11,58 @@
   <button id="toggleControlPanelButton">☰</button>
   <div id="stageOverlay" aria-live="polite" aria-label="Current protocol stage"></div>
   <div id="controlPanel" style="display: none;">
-    <h2>Layer Settings</h2>
-    <div id="controllerStatus" aria-live="polite">Loading controller mapping...</div>
-    <section class="protocol" aria-labelledby="protocolHeading">
-      <h3 id="protocolHeading">Guided protocol</h3>
-      <p class="protocol-note">A gentle Alpha → Theta → Gamma sequence. Stop if it feels uncomfortable.</p>
-      <div id="protocolStatus" aria-live="polite"></div>
-      <button id="protocolButton" type="button">Start protocol</button>
-      <small class="d-block">Starting the protocol requests front-camera access.</small>
-      <button id="protocolReset" type="button">Reset</button>
-      <button id="downloadSuccessJournal" type="button">Export successes</button>
-      <button id="downloadFailureJournal" type="button">Export unsuccessful</button>
-      <button id="clearFailureJournal" type="button">Clear unsuccessful</button>
-    </section>
-    <div id="layers" style="display: none;"></div>
-    <button id="addLayerButton">Add Layer</button>
-    <button id="saveLayoutButton">Save Layout</button>
-    <button id="toggleButton">Layers</button>
-    <input type="file" id="loadLayoutInput" style="display:none;" />
-    <button id="loadLayoutButton">Load Layout</button>
-    <br>
-    <label for="breatheCheckbox">Breathe</label>
-    <input type="checkbox" id="breatheCheckbox" checked />
-    <br>
-    <label for="rangeSelect">Range:</label>
-    <select id="rangeSelect">
-      <option value="7.5-14">Alpha (7.5-14Hz) – The Deep Relaxation Wave, preparation phase</option>
-      <option value="4-7.5">Theta (4-7.5Hz) – The Light Meditation And Sleeping Wave, suggestion phase</option>
-      <option value="40-42">Gamma (above 40Hz) – The Insight Wave</option>
-    </select>
-    <br><br>
-    <label for="frequencyInput">Frequency:</label>
-    <input type="number" id="frequencyInput" min="7.5" max="14" step="0.1">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#controlsTab" role="tab">Controls</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#feedbackTab" role="tab">Feedback</button></li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="controlsTab" role="tabpanel">
+        <h2>Layer Settings</h2>
+        <section class="protocol" aria-labelledby="protocolHeading">
+          <h3 id="protocolHeading">Guided protocol</h3>
+          <p class="protocol-note">A gentle Alpha → Theta → Gamma sequence. Stop if it feels uncomfortable.</p>
+          <div id="protocolStatus" aria-live="polite"></div>
+          <button id="protocolButton" type="button">Start protocol</button>
+          <small class="d-block">Starting the protocol requests front-camera access.</small>
+          <button id="protocolReset" type="button">Reset</button>
+          <button id="downloadSuccessJournal" type="button">Export successes</button>
+          <button id="downloadFailureJournal" type="button">Export unsuccessful</button>
+          <button id="clearFailureJournal" type="button">Clear unsuccessful</button>
+        </section>
+        <div id="layers" style="display: none;"></div>
+        <button id="addLayerButton">Add Layer</button>
+        <button id="saveLayoutButton">Save Layout</button>
+        <button id="toggleButton">Layers</button>
+        <input type="file" id="loadLayoutInput" style="display:none;" />
+        <button id="loadLayoutButton">Load Layout</button>
+        <br>
+        <label for="breatheCheckbox">Breathe</label>
+        <input type="checkbox" id="breatheCheckbox" checked />
+        <br>
+        <label for="rangeSelect">Range:</label>
+        <select id="rangeSelect">
+          <option value="7.5-14">Alpha (7.5-14Hz) – The Deep Relaxation Wave, preparation phase</option>
+          <option value="4-7.5">Theta (4-7.5Hz) – The Light Meditation And Sleeping Wave, suggestion phase</option>
+          <option value="40-42">Gamma (above 40Hz) – The Insight Wave</option>
+        </select>
+        <br><br>
+        <label for="frequencyInput">Frequency:</label>
+        <input type="number" id="frequencyInput" min="7.5" max="14" step="0.1">
+      </div>
+      <div class="tab-pane fade" id="feedbackTab" role="tabpanel">
+        <div id="controllerStatus" aria-live="polite">Loading controller mapping...</div>
+        <button id="feedbackButton" type="button" class="btn btn-secondary">Feedback</button>
+      </div>
+    </div>
   </div>
   <div class="canvas-container" id="canvasContainer">
     <canvas id="backgroundCanvas"></canvas>
     <canvas id="foregroundCanvas"></canvas>
     <canvas id="webglCanvas"></canvas>
+    <canvas id="feedbackCanvas" hidden></canvas>
   </div>
 
+  <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

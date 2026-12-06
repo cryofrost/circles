@@ -59,6 +59,10 @@ body {
 
   z-index: 999;
 }
+
+#controlPanel .nav-tabs {
+  margin-left: 40px;
+}
 /*
   #controlPanel {
     width: 100%;
@@ -69,7 +73,7 @@ body {
     box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
 } */
 
-#controlPanel div {
+#controlPanel>div {
   border: solid 1px;
   padding: 5px;
 }
@@ -150,6 +154,10 @@ label.deleteLayer {
   width: 100%;
   height: 100%;
   border: 1px solid #000000;
+}
+#feedbackCanvas {
+  object-fit: contain;
+  z-index: 2;
 }
 .canvas-item canvas {
   display: block;
