@@ -20,6 +20,15 @@ export class LayerStore extends EventTarget {
     return this.#layers.map(l => ({ ...l }));
   }
 
+  /**
+   * Iterate the live records without allocating a snapshot.
+   * Treat the callback argument as read-only; mutations must go through
+   * updateLayer() so change notifications remain consistent.
+   */
+  forEachLayer(callback) {
+    for (let index = 0; index < this.#layers.length; index += 1) callback(this.#layers[index], index);
+  }
+
   get length() {
     return this.#layers.length;
   }

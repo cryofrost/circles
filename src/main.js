@@ -154,7 +154,7 @@ class App {
 
     this.#glRenderer.beginFrame();
 
-    for (const layer of this.#store.layers) {
+    this.#store.forEachLayer(layer => {
       const animation = this.#animationFor(layer, time);
       ctx.save();
       ctx.globalAlpha = layer.opacity * modulation;
@@ -175,7 +175,7 @@ class App {
       }
 
       ctx.restore();
-    }
+    });
 
     requestAnimationFrame(this.#loop);
   };

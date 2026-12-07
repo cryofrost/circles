@@ -24,17 +24,23 @@ export function renderCircles(ctx, bgCtx, layer, time, animation = layer) {
     Math.round(channel + (green[i] - channel) * pulse)
   ).join(', ')})`;
 
+  // The old loop filled the entire background with an opaque gradient 20
+  // times. Since every fill overwrote the previous one, only the final
+  // gradient was visible. Preserve that result with one full-screen fill.
+  const finalAngle = 19 * Math.PI / 10 + animation.phase;
+  const finalX = centerX + radius * Math.cos(finalAngle);
+  const finalY = centerY + radius * Math.sin(finalAngle);
+  const bgGradient = bgCtx.createRadialGradient(centerX, centerY, 0, finalX, finalY, bgRadius);
+  bgGradient.addColorStop(0, backgroundColor);
+  bgGradient.addColorStop(1, 'black');
+  bgCtx.fillStyle = bgGradient;
+  bgCtx.fillRect(0, 0, bgCtx.canvas.width, bgCtx.canvas.height);
+
   for (let i = 0; i < 20; i++) {
     const angle = i * Math.PI / 10 + animation.phase;
     const x = centerX + radius * Math.cos(angle);
     const y = centerY + radius * Math.sin(angle);
     const size = 10 + i * 5;
-
-    const bgGradient = bgCtx.createRadialGradient(centerX, centerY, 0, x, y, bgRadius);
-    bgGradient.addColorStop(0, backgroundColor);
-    bgGradient.addColorStop(1, 'black');
-    bgCtx.fillStyle = bgGradient;
-    bgCtx.fillRect(0, 0, bgCtx.canvas.width, bgCtx.canvas.height);
 
     const color = `hsl(${i * 19}, 100%, 50%)`;
     const gradient = ctx.createRadialGradient(x, y, size, x + size, y + size, size);

@@ -5,6 +5,7 @@ export const PROTOCOL_STAGES = [
 ];
 
 const DEFAULT_TRIAL_SECONDS = 10;
+const DEFAULT_BIOFEEDBACK_INTERVAL_MS = 125;
 const RESPONSE_THRESHOLD = 0.08;
 
 /** Runs frequency trials and advances only when the current phase is complete. */
@@ -14,10 +15,12 @@ export class ProtocolSequencer extends EventTarget {
   #trialElapsed = 0;
   #running = false;
   #lastTime = null;
+  #lastBiofeedbackSample = -Infinity;
   #frequencySink;
   #biofeedback;
   #journal;
   #trialSeconds;
+  #biofeedbackIntervalMs;
   #threshold;
   #frequencies = [];
   #frequencyIndex = 0;
@@ -28,12 +31,20 @@ export class ProtocolSequencer extends EventTarget {
   #samplePending = false;
   #phaseKey = '';
 
-  constructor({ applyFrequency = () => {}, biofeedback = null, journal = null, trialSeconds = DEFAULT_TRIAL_SECONDS, responseThreshold = RESPONSE_THRESHOLD } = {}) {
+  constructor({
+    applyFrequency = () => {},
+    biofeedback = null,
+    journal = null,
+    trialSeconds = DEFAULT_TRIAL_SECONDS,
+    biofeedbackIntervalMs = DEFAULT_BIOFEEDBACK_INTERVAL_MS,
+    responseThreshold = RESPONSE_THRESHOLD,
+  } = {}) {
     super();
     this.#frequencySink = applyFrequency;
     this.#biofeedback = biofeedback;
     this.#journal = journal;
     this.#trialSeconds = trialSeconds;
+    this.#biofeedbackIntervalMs = Math.max(50, biofeedbackIntervalMs);
     this.#threshold = responseThreshold;
     this.#preparePhase();
   }
@@ -64,6 +75,7 @@ export class ProtocolSequencer extends EventTarget {
     }
     this.#running = true;
     this.#lastTime = now;
+    this.#lastBiofeedbackSample = -Infinity;
     this.#emit();
   }
 
@@ -78,6 +90,7 @@ export class ProtocolSequencer extends EventTarget {
     this.#stageIndex = 0;
     this.#elapsed = 0;
     this.#lastTime = null;
+    this.#lastBiofeedbackSample = -Infinity;
     this.#running = false;
     this.#biofeedback?.stop();
     this.#preparePhase();
@@ -91,7 +104,10 @@ export class ProtocolSequencer extends EventTarget {
     this.#elapsed += delta;
     this.#trialElapsed += delta;
     this.#lastTime = now;
-    this.#readBiofeedback(now);
+    if (now - this.#lastBiofeedbackSample >= this.#biofeedbackIntervalMs) {
+      this.#lastBiofeedbackSample = now;
+      this.#readBiofeedback(now);
+    }
     while (this.#elapsed >= this.stage.duration * 60) {
       this.#finishPhase();
       this.#elapsed -= this.stage.duration * 60;
@@ -154,8 +170,9 @@ export class ProtocolSequencer extends EventTarget {
     this.#frequencies = [];
     for (let frequency = min; frequency <= max + 0.0001; frequency += 0.1) {
       const candidate = Number(frequency.toFixed(2));
-      if (!this.#journal?.hasFailed(this.#phaseKey, candidate)) this.#frequencies.push(candidate);
-      if (`${this.stage.id}` === 'theta') this.#frequencies.push(candidate); 
+      if (!this.#journal?.hasFailed(this.#phaseKey, candidate)) {
+        this.#frequencies.push(candidate);
+      }
     }
     this.#frequencyIndex = 0;
     this.#elapsed = 0;

@@ -51,7 +51,6 @@ export class GlobalControls {
       stageOverlay.textContent = stageOverlay.dataset.pupilStatus
         ? `${protocolText}\n${stageOverlay.dataset.pupilStatus}`
         : protocolText;
-      requestAnimationFrame(updateStageOverlay);
     };
     const updateProtocolUI = () => {
       const stage = this.#protocol.stage;
@@ -72,6 +71,7 @@ export class GlobalControls {
     });
     this.#protocol.addEventListener('change', () => {
       updateProtocolUI();
+      updateStageOverlay();
     });
     this.#protocol.addEventListener('cameraerror', () => {
       protocolStatus.textContent = 'Camera unavailable. Use HTTPS or localhost and allow camera access.';
@@ -85,6 +85,7 @@ export class GlobalControls {
     }
     updateProtocolUI();
     updateStageOverlay();
+    window.setInterval(updateStageOverlay, 1000);
 
     document.getElementById('downloadSuccessJournal').addEventListener('click', () =>
       this.#journal.download('success')
