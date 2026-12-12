@@ -58,7 +58,9 @@ export class ProtocolSequencer extends EventTarget {
   get remainingSeconds() { return Math.max(0, Math.ceil(this.stage.duration * 60 - this.#elapsed)); }
 
   async start(now = performance.now()) {
-    const cameraStart = this.#biofeedback?.start();
+    const cameraStart = this.#biofeedback?.enabled === false
+      ? null
+      : this.#biofeedback?.start();
     if (cameraStart && typeof cameraStart.then === 'function') cameraStart.then(available => {
       if (available === false) this.dispatchEvent(new CustomEvent('cameraerror'));
     }).catch(error => {
@@ -123,7 +125,7 @@ export class ProtocolSequencer extends EventTarget {
   }
 
   #readBiofeedback(now) {
-    if (!this.#biofeedback || this.#responseFound || this.#phaseExhausted || this.#samplePending) return;
+    if (!this.#biofeedback || this.#biofeedback.enabled === false || this.#responseFound || this.#phaseExhausted || this.#samplePending) return;
     this.#samplePending = true;
     Promise.resolve(this.#biofeedback.sample(now)).then(value => {
       this.#samplePending = false;

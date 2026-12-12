@@ -48,9 +48,9 @@ export class GlobalControls {
     };
     const updateStageOverlay = () => {
       const protocolText = `${this.#protocol.stage.name}\n${this.#protocol.currentFrequency.toFixed(1)} Hz · ${formatCountdown(this.#protocol.remainingSeconds)}`;
-      stageOverlay.textContent = stageOverlay.dataset.pupilStatus
-        ? `${protocolText}\n${stageOverlay.dataset.pupilStatus}`
-        : protocolText;
+      const statusLines = [stageOverlay.dataset.fpsStatus || 'FPS: --'];
+      if (stageOverlay.dataset.pupilStatus) statusLines.push(stageOverlay.dataset.pupilStatus);
+      stageOverlay.textContent = `${protocolText}\n${statusLines.join('\n')}`;
     };
     const updateProtocolUI = () => {
       const stage = this.#protocol.stage;

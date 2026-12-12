@@ -51,7 +51,11 @@
       </div>
       <div class="tab-pane fade" id="feedbackTab" role="tabpanel">
         <div id="controllerStatus" aria-live="polite">Loading controller mapping...</div>
-        <button id="feedbackButton" type="button" class="btn btn-secondary">Feedback</button>
+        <button id="feedbackButton" type="button" class="btn btn-secondary" disabled>Feedback</button>
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" id="pupilSizesCheckbox">
+          <label class="form-check-label" for="pupilSizesCheckbox">Enable pupil sizes feedback</label>
+        </div>
       </div>
     </div>
   </div>

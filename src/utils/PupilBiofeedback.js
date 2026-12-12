@@ -19,6 +19,16 @@ export class PupilBiofeedback {
   #stream = null;
   #samples = [];
   #pupilSizes = null;
+  #enabled = false;
+
+  get enabled() {
+    return this.#enabled;
+  }
+
+  setEnabled(enabled) {
+    this.#enabled = Boolean(enabled);
+    if (!this.#enabled) this.stop();
+  }
 
   get available() {
     return Boolean(navigator.mediaDevices?.getUserMedia);
@@ -29,6 +39,7 @@ export class PupilBiofeedback {
   }
 
   async start() {
+    if (!this.#enabled) return false;
     if (!window.isSecureContext) {
       throw new Error('Camera access requires HTTPS or localhost.');
     }
@@ -60,6 +71,7 @@ export class PupilBiofeedback {
   }
 
   async sample(now = performance.now()) {
+    if (!this.#enabled) return null;
     if (!this.#video || this.#video.readyState < 2) return null;
     const width = this.#video.videoWidth;
     const height = this.#video.videoHeight;
@@ -92,6 +104,7 @@ export class PupilBiofeedback {
    * The returned canvas is independent from the hidden sampling canvas.
    */
   async captureFeedback(targetCanvas) {
+    if (!this.#enabled) throw new Error('Enable pupil sizes feedback first.');
     await this.start();
     const width = this.#video.videoWidth;
     const height = this.#video.videoHeight;

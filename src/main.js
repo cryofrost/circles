@@ -23,6 +23,9 @@ class App {
   #feedbackActive = false;
   #feedbackFrameId = null;
   #feedbackAnimationCanvases;
+  #showPupilSizes = false;
+  #fpsFrameCount = 0;
+  #fpsWindowStart;
 
   init() {
     // ── canvases ───────────────────────────────────────────────────────
@@ -58,6 +61,22 @@ class App {
     document.getElementById('feedbackButton').addEventListener('click', () => {
       if (this.#feedbackActive) this.#stopFeedback();
       else this.#showFeedback([bgCanvas, fgCanvas, glCanvas]);
+    });
+    const pupilSizesCheckbox = document.getElementById('pupilSizesCheckbox');
+    const feedbackButton = document.getElementById('feedbackButton');
+    this.#biofeedback.setEnabled(false);
+    pupilSizesCheckbox.addEventListener('change', event => {
+      this.#showPupilSizes = event.target.checked;
+      this.#biofeedback.setEnabled(this.#showPupilSizes);
+      feedbackButton.disabled = !this.#showPupilSizes;
+      if (!this.#showPupilSizes) {
+        if (this.#feedbackActive) this.#stopFeedback();
+        delete document.getElementById('stageOverlay').dataset.pupilStatus;
+      } else if (this.#protocol.running) {
+        this.#biofeedback.start().catch(error => {
+          document.getElementById('controllerStatus').textContent = error.message;
+        });
+      }
     });
 
     // ── load default layout ────────────────────────────────────────────
@@ -114,6 +133,10 @@ class App {
   };
 
   #updatePupilStatus(detected) {
+    if (!this.#showPupilSizes) {
+      delete document.getElementById('stageOverlay').dataset.pupilStatus;
+      return;
+    }
     if (!detected) {
       document.getElementById('stageOverlay').dataset.pupilStatus = 'Pupils: waiting for face';
       return;
@@ -139,6 +162,7 @@ class App {
 
   #loop = () => {
     const time = performance.now();
+    this.#updateFps(time);
     const ctx = this.#ctx;
     const bgCtx = this.#bgCtx;
     this.#protocol.tick(time);
@@ -179,6 +203,22 @@ class App {
 
     requestAnimationFrame(this.#loop);
   };
+
+  #updateFps(time) {
+    this.#fpsFrameCount += 1;
+    if (this.#fpsWindowStart === undefined) {
+      this.#fpsWindowStart = time;
+      return;
+    }
+
+    const elapsed = time - this.#fpsWindowStart;
+    if (elapsed < 1000) return;
+
+    const fps = Math.round(this.#fpsFrameCount * 1000 / elapsed);
+    document.getElementById('stageOverlay').dataset.fpsStatus = `FPS: ${fps}`;
+    this.#fpsFrameCount = 0;
+    this.#fpsWindowStart = time;
+  }
 
   #animationFor(layer, time) {
     if (!layer.breathe) {
